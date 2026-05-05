@@ -1,0 +1,15 @@
+.tools/
+.m2/
+target/
+benchmark-results.csv
+
+# Java / Maven build output
+*.class
+*.jar
+
+# IDE / OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
