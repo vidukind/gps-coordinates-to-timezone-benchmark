@@ -1,0 +1,152 @@
+﻿<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Metriche benchmark GPS verso timezone</title><style>:root { color-scheme: light; --bg: #f6f7f9; --panel: #ffffff; --text: #17202a; --muted: #5b6675; --border: #d7dde5; --header: #233142; --header-text: #ffffff; --stripe: #f1f4f8; --accent: #1f7a8c; --ok-bg: #d9f2e3; --ok-text: #126334; --ko-bg: #fde2e1; --ko-text: #9d1c18; --warn-bg: #fff1cc; --warn-text: #7a5200; --null-bg: #e6e7fb; --null-text: #37357a; --skip-bg: #e8eaee; --skip-text: #555f6d; }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.45; }
+header { background: var(--header); color: var(--header-text); padding: 32px max(24px, calc((100vw - 1180px) / 2)); } main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+h1, h2, h3 { margin: 0; } h1 { font-size: 31px; line-height: 1.15; } h2 { margin-top: 28px; font-size: 21px; } h3 { margin-top: 22px; font-size: 17px; }
+p { color: var(--muted); max-width: 920px; } a { color: var(--accent); font-weight: 600; } .nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .pill { border: 1px solid rgba(255,255,255,.26); border-radius: 999px; padding: 6px 10px; color: #edf5fb; font-size: 13px; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-top: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); } table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; white-space: nowrap; } th:last-child, td:last-child { border-right: 0; } tr:last-child td { border-bottom: 0; }
+thead th { position: sticky; top: 0; z-index: 1; background: #e8eef5; color: #1f2d3d; text-align: left; cursor: help; } tbody tr:nth-child(even) td { background: var(--stripe); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; } code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; background: #eef2f6; border-radius: 4px; padding: 1px 4px; }
+.ranked-cell { font-weight: 650; color: #142016; }
+.legend { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0 14px; color: var(--muted); font-size: 13px; }
+.legend-chip { display: inline-block; width: 34px; height: 12px; border-radius: 999px; border: 1px solid rgba(23,32,42,.12); vertical-align: -1px; }
+.legend-good { background: hsl(130, 68%, 82%); } .legend-bad { background: hsl(0, 68%, 82%); }
+.status { display: inline-block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; border-radius: 999px; padding: 2px 7px; font-size: 12px; font-weight: 600; }
+.status-ok { background: var(--ok-bg); color: var(--ok-text); } .status-ko { background: var(--ko-bg); color: var(--ko-text); } .status-null { background: var(--null-bg); color: var(--null-text); } .status-skip { background: var(--skip-bg); color: var(--skip-text); } .status-info { background: #f0f4f8; color: #4a5568; }
+.doc-table td:nth-child(1), .doc-table td:nth-child(2) { white-space: nowrap; } .doc-table td:nth-child(3) { white-space: normal; min-width: 360px; }
+@media (max-width: 720px) { header { padding: 24px 18px; } main { padding: 18px; } h1 { font-size: 25px; } th, td { padding: 7px 8px; } }</style></head><body>
+<header><h1>Metriche benchmark GPS verso timezone</h1><p>Vista compatta del costo di ogni libreria una volta caricata: memoria del processo, heap Java, tempo di inizializzazione e latenza dei lookup.</p><div class="nav"><a href="benchmark-results.it.precision.html">Dettagli accuratezza</a></div><div class="meta"><span class="pill">Generato: 2026-05-05 16:04:20 +02:00</span><span class="pill">8 strategie</span><span class="pill">Sorgente: benchmark-results.csv</span></div></header><main>
+<section class="panel"><h2>Contesto del benchmark</h2><p>Questo benchmark serve a confrontare le librerie come se fossero caricate da un piccolo servizio Java. Ogni libreria gira da sola nella propria JVM, cosi un risultato non inquina il successivo. Il contesto somiglia a un piccolo pod Java/Tomcat, ma non e una riproduzione esatta di Kubernetes.</p></section>
+<section class="panel"><h2>Metriche principali</h2><p>Questa tabella e ordinata dalla libreria piu leggera alla piu pesante usando net_private_mb: la RAM stimata aggiunta dalla libreria. Verde = migliore per la colonna; rosso = punto piu sfavorevole.</p><p>Per decidere sulla memoria, parti da net_private_mb. Questa colonna stima la RAM aggiunta al servizio dalla libreria. Poi guarda peak_private_memory_mb per il footprint totale massimo, e heap_delta_mb per la parte che resta nell&#39;heap Java. jol_mb e utile quando disponibile, ma 0.000 puo semplicemente indicare che JOL non vede quella memoria.</p><p>Dopo la memoria, guarda avvio e lookup. init_s e il costo di avvio. warm_p50_ms rappresenta un lookup tipico quando il servizio e caldo. warm_p99_ms evidenzia le chiamate lente. cold_avg_ms mostra il costo subito dopo l&#39;avvio.</p><div class="legend"><span class="legend-chip legend-good"></span><span>Verde = migliore per questa colonna; rosso = peggiore.</span><span class="legend-chip legend-bad"></span></div><div class="table-wrap"><table><thead><tr>
+<th title="Nome della strategia."><code>strategy</code></th>
+<th title="Versione della libreria."><code>version</code></th>
+<th title="RAM stimata aggiunta dalla libreria. Piu basso = meglio per un piccolo servizio."><code>net_private_mb</code></th>
+<th title="Massimo footprint totale del processo Java. Piu basso lascia piu margine."><code>peak_private_memory_mb</code></th>
+<th title="Heap Java mantenuto in piu dopo il caricamento della libreria. Piu basso significa meno oggetti mantenuti in memoria."><code>heap_delta_mb</code></th>
+<th title="Memoria oggetti visibile a JOL. 0.000 o unavailable significa non comparabile, non necessariamente gratuito."><code>jol_mb</code></th>
+<th title="Tempo di avvio per caricare e preparare la libreria. Piu basso = avvio piu rapido."><code>init_s</code></th>
+<th title="Tempo di lookup delle chiamate lente quando il servizio e caldo. Piu basso = meglio."><code>warm_p99_ms</code></th>
+<th title="Tempo tipico di un lookup quando il servizio e caldo. Piu basso = meglio."><code>warm_p50_ms</code></th>
+<th title="Tempo di lookup subito dopo l&#39;avvio. Piu basso = meglio."><code>cold_avg_ms</code></th>
+<th title="Tempo totale del primo passaggio sui casi del benchmark. Piu basso = meglio."><code>lookup_total_ms</code></th>
+</tr></thead><tbody>
+<tr>
+<td>latlongtotimezone-world</td>
+<td>1.2</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">-0.207</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">340.582</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">0.885</td>
+<td class="num">0.000</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">0.122</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0.0015</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0.0003</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0.2807</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">20.7720</td>
+</tr>
+<tr>
+<td>geotimezone-world</td>
+<td>1.0.3</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">56.738</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">397.527</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0.444</td>
+<td class="num">0.000</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0.064</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">0.0141</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">0.0051</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">3.9611</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">293.1240</td>
+</tr>
+<tr>
+<td>timeshape-eu-ea</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">173.551</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">514.340</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">75.078</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">59.289</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">9.830</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">4.1904</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">0.3713</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">0.8441</td>
+<td class="num ranked-cell" style="background-color: hsl(111, 63%, 84%);">60.7770</td>
+</tr>
+<tr>
+<td>timeshape-eurasia</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">258.430</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">599.219</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">113.655</td>
+<td class="num ranked-cell" style="background-color: hsl(78, 54%, 88%);">90.982</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">9.979</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">4.1369</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">1.2384</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">1.8647</td>
+<td class="num ranked-cell" style="background-color: hsl(93, 58%, 87%);">137.9890</td>
+</tr>
+<tr>
+<td>timezonemap-world</td>
+<td>4.5</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">502.719</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">843.508</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">172.238</td>
+<td class="num ranked-cell" style="background-color: hsl(52, 54%, 88%);">140.692</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">10.524</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">9.8429</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">1.1617</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">2.4843</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">183.8420</td>
+</tr>
+<tr>
+<td>timezonemap-eurasia</td>
+<td>4.5</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">511.918</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">852.707</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">104.650</td>
+<td class="num ranked-cell" style="background-color: hsl(104, 61%, 85%);">83.062</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">18.379</td>
+<td class="num ranked-cell" style="background-color: hsl(56, 53%, 89%);">9.3995</td>
+<td class="num ranked-cell" style="background-color: hsl(74, 53%, 89%);">1.0165</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">4.0985</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">303.2880</td>
+</tr>
+<tr>
+<td>timeshape-world</td>
+<td>2023b.19</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">557.785</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">898.574</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">194.426</td>
+<td class="num ranked-cell" style="background-color: hsl(26, 61%, 85%);">157.049</td>
+<td class="num ranked-cell" style="background-color: hsl(37, 58%, 87%);">11.492</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">10.5115</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">2.8524</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">8.7348</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">646.3760</td>
+</tr>
+<tr>
+<td>timeshape-world</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">865.680</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">1206.469</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">210.991</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">172.857</td>
+<td class="num ranked-cell" style="background-color: hsl(19, 63%, 84%);">12.066</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">11.0944</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">3.9605</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">9.2812</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">686.8090</td>
+</tr>
+</tbody></table></div><h3>Guida alle colonne</h3><div class="table-wrap"><table class="doc-table"><thead><tr><th>Colonna</th><th>Cosa mostra</th></tr></thead><tbody>
+<tr><td><code>strategy</code></td><td>Nome della strategia.</td></tr>
+<tr><td><code>version</code></td><td>Versione della libreria.</td></tr>
+<tr><td><code>net_private_mb</code></td><td>RAM stimata aggiunta dalla libreria. Piu basso = meglio per un piccolo servizio.</td></tr>
+<tr><td><code>peak_private_memory_mb</code></td><td>Massimo footprint totale del processo Java. Piu basso lascia piu margine.</td></tr>
+<tr><td><code>heap_delta_mb</code></td><td>Heap Java mantenuto in piu dopo il caricamento della libreria. Piu basso significa meno oggetti mantenuti in memoria.</td></tr>
+<tr><td><code>jol_mb</code></td><td>Memoria oggetti visibile a JOL. 0.000 o unavailable significa non comparabile, non necessariamente gratuito.</td></tr>
+<tr><td><code>init_s</code></td><td>Tempo di avvio per caricare e preparare la libreria. Piu basso = avvio piu rapido.</td></tr>
+<tr><td><code>warm_p99_ms</code></td><td>Tempo di lookup delle chiamate lente quando il servizio e caldo. Piu basso = meglio.</td></tr>
+<tr><td><code>warm_p50_ms</code></td><td>Tempo tipico di un lookup quando il servizio e caldo. Piu basso = meglio.</td></tr>
+<tr><td><code>cold_avg_ms</code></td><td>Tempo di lookup subito dopo l&#39;avvio. Piu basso = meglio.</td></tr>
+<tr><td><code>lookup_total_ms</code></td><td>Tempo totale del primo passaggio sui casi del benchmark. Piu basso = meglio.</td></tr>
+</tbody></table></div></section></main></body></html>
+

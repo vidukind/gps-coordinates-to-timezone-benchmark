@@ -1,0 +1,977 @@
+﻿<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dettagli accuratezza</title><style>:root { color-scheme: light; --bg: #f6f7f9; --panel: #ffffff; --text: #17202a; --muted: #5b6675; --border: #d7dde5; --header: #233142; --header-text: #ffffff; --stripe: #f1f4f8; --accent: #1f7a8c; --ok-bg: #d9f2e3; --ok-text: #126334; --ko-bg: #fde2e1; --ko-text: #9d1c18; --warn-bg: #fff1cc; --warn-text: #7a5200; --null-bg: #e6e7fb; --null-text: #37357a; --skip-bg: #e8eaee; --skip-text: #555f6d; }
+* { box-sizing: border-box; } body { margin: 0; background: var(--bg); color: var(--text); font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif; line-height: 1.45; }
+header { background: var(--header); color: var(--header-text); padding: 32px max(24px, calc((100vw - 1180px) / 2)); } main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+h1, h2, h3 { margin: 0; } h1 { font-size: 31px; line-height: 1.15; } h2 { margin-top: 28px; font-size: 21px; } h3 { margin-top: 22px; font-size: 17px; }
+p { color: var(--muted); max-width: 920px; } a { color: var(--accent); font-weight: 600; } .nav { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .pill { border: 1px solid rgba(255,255,255,.26); border-radius: 999px; padding: 6px 10px; color: #edf5fb; font-size: 13px; }
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 18px; margin-top: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05); }
+.table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); } table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); vertical-align: top; white-space: nowrap; } th:last-child, td:last-child { border-right: 0; } tr:last-child td { border-bottom: 0; }
+thead th { position: sticky; top: 0; z-index: 1; background: #e8eef5; color: #1f2d3d; text-align: left; cursor: help; } tbody tr:nth-child(even) td { background: var(--stripe); }
+td.num { text-align: right; font-variant-numeric: tabular-nums; } code { font-family: Consolas, "SFMono-Regular", Menlo, monospace; background: #eef2f6; border-radius: 4px; padding: 1px 4px; }
+.ranked-cell { font-weight: 650; color: #142016; }
+.legend { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 10px 0 14px; color: var(--muted); font-size: 13px; }
+.legend-chip { display: inline-block; width: 34px; height: 12px; border-radius: 999px; border: 1px solid rgba(23,32,42,.12); vertical-align: -1px; }
+.legend-good { background: hsl(130, 68%, 82%); } .legend-bad { background: hsl(0, 68%, 82%); }
+.status { display: inline-block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; border-radius: 999px; padding: 2px 7px; font-size: 12px; font-weight: 600; }
+.status-ok { background: var(--ok-bg); color: var(--ok-text); } .status-ko { background: var(--ko-bg); color: var(--ko-text); } .status-null { background: var(--null-bg); color: var(--null-text); } .status-skip { background: var(--skip-bg); color: var(--skip-text); } .status-info { background: #f0f4f8; color: #4a5568; }
+.doc-table td:nth-child(1), .doc-table td:nth-child(2) { white-space: nowrap; } .doc-table td:nth-child(3) { white-space: normal; min-width: 360px; }
+@media (max-width: 720px) { header { padding: 24px 18px; } main { padding: 18px; } h1 { font-size: 25px; } th, td { padding: 7px 8px; } }</style></head><body>
+<header><h1>Dettagli accuratezza</h1><p>Risultati per caso su due set di test. SET A (54 casi): precisione terrestre EU + Asia orientale, corrispondenza esatta richiesta, metrica principale. SET B (20 valutati + 5 non valutati): copertura marittima e risoluzione delle piccole isole.</p><div class="nav"><a href="benchmark-results.it.html">Pagina metriche</a></div><div class="meta"><span class="pill">Generato: 2026-05-05 16:04:20 +02:00</span><span class="pill">8 strategie</span><span class="pill">Sorgente: benchmark-results.csv</span></div></header><main>
+<section class="panel"><h2>Classifica accuratezza SET A</h2><p>Questa tabella e ordinata dal piu preciso al meno preciso usando solo il SET A. Il SET A fa una domanda semplice: la libreria restituisce il fuso orario atteso per casi terrestri utili?</p><div class="legend"><span class="legend-chip legend-good"></span><span>Verde = migliore per questa colonna; rosso = peggiore.</span><span class="legend-chip legend-bad"></span></div><div class="table-wrap"><table><thead><tr>
+<th title="Nome della strategia."><code>strategy</code></th>
+<th title="Versione della libreria."><code>version</code></th>
+<th title="Punteggio principale di precisione sul SET A. Piu alto = meglio."><code>normal_accuracy_pct</code></th>
+<th title="Numero di casi terrestri utili del SET A."><code>normal_total</code></th>
+<th title="Casi SET A in cui e stato restituito il fuso atteso."><code>normal_success</code></th>
+<th title="Casi SET A in cui il fuso atteso non e stato restituito. E totale meno successi. Piu basso = meglio."><code>normal_failed</code></th>
+</tr></thead><tbody>
+<tr>
+<td>timeshape-world</td>
+<td>2023b.19</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timeshape-world</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timezonemap-eurasia</td>
+<td>4.5</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timezonemap-world</td>
+<td>4.5</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">54</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timeshape-eurasia</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(98, 59%, 86%);">96.3</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(98, 59%, 86%);">52</td>
+<td class="num ranked-cell" style="background-color: hsl(98, 59%, 86%);">2</td>
+</tr>
+<tr>
+<td>latlongtotimezone-world</td>
+<td>1.2</td>
+<td class="num ranked-cell" style="background-color: hsl(65, 50%, 90%);">92.6</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(65, 50%, 90%);">50</td>
+<td class="num ranked-cell" style="background-color: hsl(65, 50%, 90%);">4</td>
+</tr>
+<tr>
+<td>geotimezone-world</td>
+<td>1.0.3</td>
+<td class="num ranked-cell" style="background-color: hsl(32, 59%, 86%);">87.0</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(32, 59%, 86%);">47</td>
+<td class="num ranked-cell" style="background-color: hsl(32, 59%, 86%);">7</td>
+</tr>
+<tr>
+<td>timeshape-eu-ea</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">75.9</td>
+<td class="num">54</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">41</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">13</td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>SET A  -  precision_normal</h2><p>Il SET A e il set principale di accuratezza: 54 casi terrestri in Europa e Asia orientale. Usa questo risultato per la decisione principale sulla precisione.</p></section>
+<section class="panel"><h2>A1 - Citta EU (17)</h2><div class="table-wrap"><table><thead><tr><th><code>strategy</code></th><th><code>version</code></th>
+<th title="Paris (48.86N, 2.35E)  -  centre of France. Expected: Europe/Paris. Baseline reference case."><code>paris_center</code></th>
+<th title="Milan (45.46N, 9.19E)  -  north Italy, close to Switzerland and France but clearly in Europe/Rome."><code>milan_center</code></th>
+<th title="Rome (41.90N, 12.50E)  -  central Italy. Expected: Europe/Rome."><code>rome_center</code></th>
+<th title="Berlin (52.52N, 13.41E)  -  capital of Germany. Expected: Europe/Berlin."><code>berlin_center</code></th>
+<th title="Warsaw (52.23N, 21.01E)  -  capital of Poland. Expected: Europe/Warsaw."><code>warsaw_center</code></th>
+<th title="London (51.51N, 0.13W)  -  UK, different timezone from continental Europe. Expected: Europe/London."><code>london_center</code></th>
+<th title="Dublin (53.35N, 6.26W)  -  Ireland. Expected: Europe/Dublin, distinct TZID from Europe/London despite same UTC offset."><code>dublin_center</code></th>
+<th title="Madrid (40.42N, 3.70W)  -  continental Spain. Expected: Europe/Madrid."><code>madrid_center</code></th>
+<th title="Lisbon (38.72N, 9.14W)  -  Portugal. Geographically close to Spain but different timezone. Expected: Europe/Lisbon."><code>lisbon_center</code></th>
+<th title="Athens (37.98N, 23.73E)  -  Greece, UTC+2. Expected: Europe/Athens."><code>athens_center</code></th>
+<th title="Helsinki (60.17N, 24.94E)  -  Finland, close to Russia. Expected: Europe/Helsinki."><code>helsinki_center</code></th>
+<th title="Moscow (55.76N, 37.62E)  -  European Russia. Expected: Europe/Moscow. Different offset from Finland/Baltics."><code>moscow_center</code></th>
+<th title="Zurich (47.38N, 8.54E)  -  Switzerland, close to Italy, France, and Germany. Expected: Europe/Zurich."><code>zurich_center</code></th>
+<th title="Vienna (48.21N, 16.37E)  -  Austria. Expected: Europe/Vienna."><code>vienna_center</code></th>
+<th title="Prague (50.08N, 14.44E)  -  Czech Republic. Expected: Europe/Prague."><code>prague_center</code></th>
+<th title="Budapest (47.50N, 19.04E)  -  Hungary. Expected: Europe/Budapest."><code>budapest_center</code></th>
+<th title="Bucharest (44.43N, 26.10E)  -  Romania. Expected: Europe/Bucharest. Different UTC offset from central Europe."><code>bucharest_center</code></th>
+</tr></thead><tbody>
+<tr><td>timeshape-world</td><td>2023b.19</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-world</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-eurasia</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-world</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eurasia</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Europe/Moscow)">NULL(expected=Europe/Moscow)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>latlongtotimezone-world</td><td>1.2</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>geotimezone-world</td><td>1.0.3</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eu-ea</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Europe/Moscow)">NULL(expected=Europe/Moscow)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>A2 - Confini EU (13)</h2><div class="table-wrap"><table><thead><tr><th><code>strategy</code></th><th><code>version</code></th>
+<th title="Como (45.81N, 9.09E)  -  Italy, ~5 km south of the Swiss border. Expected: Europe/Rome. A library using country-level lookup may return Europe/Zurich."><code>como_it_5km_from_ch</code></th>
+<th title="Varese (45.82N, 8.83E)  -  north Italy, ~15 km from Switzerland. Expected: Europe/Rome. Slightly further than Como, should be stable."><code>varese_it_15km_from_ch</code></th>
+<th title="Mendrisio (45.87N, 8.98E)  -  Switzerland, ~10 km north of Italy. Expected: Europe/Zurich. Mirror of Como; coarse polygons may bleed into Europe/Rome."><code>mendrisio_ch_10km_from_it</code></th>
+<th title="Lugano (46.00N, 8.95E)  -  Italian-speaking Switzerland, ~25 km from Italy. Expected: Europe/Zurich. Further from the border, should be stable."><code>lugano_ch_25km_from_it</code></th>
+<th title="Chiasso (45.83N, 9.03E)  -  Swiss town almost on the Italian border. Expected: Europe/Zurich. Very close to Europe/Rome territory."><code>chiasso_ch_border_town</code></th>
+<th title="Badajoz (38.88N, 6.97W)  -  Spain, ~5 km from Portugal. Expected: Europe/Madrid. Different timezone from the nearby Portuguese side."><code>badajoz_es_5km_from_pt</code></th>
+<th title="Elvas (38.88N, 7.16W)  -  Portugal, ~10 km from Spain. Expected: Europe/Lisbon. Mirror of Badajoz."><code>elvas_pt_10km_from_es</code></th>
+<th title="Hendaye (43.36N, 1.77W)  -  France on the Atlantic coast at the Spanish border. Expected: Europe/Paris. ~3 km from Irun on the Spanish side."><code>hendaye_fr_border_es</code></th>
+<th title="Irun (43.34N, 1.79W)  -  Spain on the Atlantic coast at the French border. Expected: Europe/Madrid. Mirror of Hendaye; coarse polygon data may return Europe/Paris."><code>irun_es_border_fr</code></th>
+<th title="Lappeenranta (61.06N, 28.19E)  -  Finland, ~30 km from Russia. Expected: Europe/Helsinki. Different UTC offset from nearby Russia (Europe/Moscow)."><code>lappeenranta_fi_30km_from_ru</code></th>
+<th title="Vyborg (60.71N, 28.75E)  -  Russia, ~30 km from Finland. Expected: Europe/Moscow. Mirror of Lappeenranta."><code>vyborg_ru_30km_from_fi</code></th>
+<th title="Frankfurt (Oder) (52.35N, 14.55E)  -  Germany on the Polish border. Expected: Europe/Berlin. Same UTC+1 offset as Poland, different TZID. A library that uses offset rather than polygon will fail."><code>frankfurt_oder_de_border_pl</code></th>
+<th title="Slubice (52.35N, 14.56E)  -  Poland on the German border, across the Oder river from Frankfurt. Expected: Europe/Warsaw. Mirror of Frankfurt (Oder)."><code>slubice_pl_border_de</code></th>
+</tr></thead><tbody>
+<tr><td>timeshape-world</td><td>2023b.19</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-world</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-eurasia</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-world</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eurasia</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Europe/Moscow)">NULL(expected=Europe/Moscow)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>latlongtotimezone-world</td><td>1.2</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Europe/Zurich actual=Europe/Rome)">KO(expected=Europe/Zurich actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Europe/Berlin actual=Europe/Warsaw)">KO(expected=Europe/Berlin actual=Europe/Warsaw)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>geotimezone-world</td><td>1.0.3</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Europe/Paris actual=Europe/Madrid)">KO(expected=Europe/Paris actual=Europe/Madrid)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Europe/Warsaw actual=Europe/Berlin)">KO(expected=Europe/Warsaw actual=Europe/Berlin)</span></td>
+</tr>
+<tr><td>timeshape-eu-ea</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Europe/Moscow)">NULL(expected=Europe/Moscow)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>A3 - Citta Asia orientale (14)</h2><div class="table-wrap"><table><thead><tr><th><code>strategy</code></th><th><code>version</code></th>
+<th title="Tokyo (35.68N, 139.65E)  -  capital of Japan. Expected: Asia/Tokyo."><code>tokyo_center</code></th>
+<th title="Osaka (34.69N, 135.50E)  -  western Japan. Expected: Asia/Tokyo. Same timezone as Tokyo."><code>osaka_center</code></th>
+<th title="Sapporo (43.06N, 141.35E)  -  northern Japan (Hokkaido). Expected: Asia/Tokyo. Tests archipelago coverage."><code>sapporo_center</code></th>
+<th title="Seoul (37.57N, 126.98E)  -  capital of South Korea. Expected: Asia/Seoul."><code>seoul_center</code></th>
+<th title="Busan (35.18N, 129.08E)  -  south-east Korea, close to Japan. Expected: Asia/Seoul."><code>busan_center</code></th>
+<th title="Beijing (39.90N, 116.41E)  -  capital of China. Expected: Asia/Shanghai. Mainland China uses a single timezone identifier."><code>beijing_center</code></th>
+<th title="Shanghai (31.23N, 121.47E)  -  eastern China. Expected: Asia/Shanghai."><code>shanghai_center</code></th>
+<th title="Shenzhen (22.54N, 114.06E)  -  mainland China, close to Hong Kong. Expected: Asia/Shanghai."><code>shenzhen_center</code></th>
+<th title="Hong Kong (22.32N, 114.17E)  -  special administrative region. Expected: Asia/Hong_Kong, different TZID from Asia/Shanghai despite the same UTC+8 offset."><code>hong_kong_center</code></th>
+<th title="Macau (22.20N, 113.54E)  -  special administrative region. Expected: Asia/Macau, different TZID from Asia/Shanghai."><code>macau_center</code></th>
+<th title="Taipei (25.03N, 121.57E)  -  capital of Taiwan. Expected: Asia/Taipei."><code>taipei_center</code></th>
+<th title="Kaohsiung (22.63N, 120.30E)  -  southern Taiwan. Expected: Asia/Taipei."><code>kaohsiung_center</code></th>
+<th title="Ulaanbaatar (47.89N, 106.91E)  -  capital of Mongolia. Expected: Asia/Ulaanbaatar. Useful check against nearby China and Russia."><code>ulaanbaatar_center</code></th>
+<th title="Vladivostok (43.12N, 131.89E)  -  Russian Far East. Expected: Asia/Vladivostok. Different timezone from China, Korea, and Japan."><code>vladivostok_center</code></th>
+</tr></thead><tbody>
+<tr><td>timeshape-world</td><td>2023b.19</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-world</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-eurasia</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-world</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eurasia</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>latlongtotimezone-world</td><td>1.2</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>geotimezone-world</td><td>1.0.3</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Asia/Macau actual=Asia/Shanghai)">KO(expected=Asia/Macau actual=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eu-ea</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Tokyo)">NULL(expected=Asia/Tokyo)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Vladivostok)">NULL(expected=Asia/Vladivostok)</span></td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>A4 - Confini Asia orientale (10)</h2><div class="table-wrap"><table><thead><tr><th><code>strategy</code></th><th><code>version</code></th>
+<th title="Shenzhen (22.54N, 114.06E)  -  mainland China, north side of the CN/HK administrative boundary. Expected: Asia/Shanghai. Coarse polygon data commonly bleeds into Asia/Hong_Kong here."><code>shenzhen_cn_near_hk</code></th>
+<th title="Hong Kong (22.32N, 114.17E)  -  south side of the CN/HK boundary. Expected: Asia/Hong_Kong. Mirror of shenzhen_cn_near_hk; the two points are very close."><code>hong_kong_near_cn</code></th>
+<th title="Zhuhai (22.27N, 113.58E)  -  mainland China adjacent to Macau. Expected: Asia/Shanghai."><code>zhuhai_cn_near_macau</code></th>
+<th title="Macau (22.20N, 113.54E)  -  special region adjacent to Zhuhai. Expected: Asia/Macau. Mirror of Zhuhai; polygon detail determines which side of the boundary is resolved."><code>macau_near_cn</code></th>
+<th title="Erenhot (43.65N, 111.98E)  -  China close to the Mongolian border. Expected: Asia/Shanghai."><code>erenhot_cn_near_mn</code></th>
+<th title="Zamyn-Uud (43.72N, 111.90E)  -  Mongolia close to China. Expected: Asia/Ulaanbaatar. Mirror of Erenhot; the two towns are separated only by the border crossing."><code>zamyn_uud_mn_near_cn</code></th>
+<th title="Suifenhe (44.42N, 131.15E)  -  China close to the Russian Far East border. Expected: Asia/Shanghai."><code>suifenhe_cn_near_ru</code></th>
+<th title="Pogranichny (44.41N, 131.38E)  -  Russia close to China. Expected: Asia/Vladivostok. Mirror of Suifenhe."><code>pogranichny_ru_near_cn</code></th>
+<th title="Dandong (40.12N, 124.40E)  -  China on the Yalu River, facing North Korea. Expected: Asia/Shanghai."><code>dandong_cn_near_kp</code></th>
+<th title="Sinuiju (40.10N, 124.40E)  -  North Korea across the Yalu from Dandong. Expected: Asia/Pyongyang. Mirror of Dandong."><code>sinuiju_kp_near_cn</code></th>
+</tr></thead><tbody>
+<tr><td>timeshape-world</td><td>2023b.19</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-world</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-eurasia</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-world</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eurasia</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>latlongtotimezone-world</td><td>1.2</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Asia/Shanghai actual=Asia/Harbin)">KO(expected=Asia/Shanghai actual=Asia/Harbin)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Asia/Shanghai actual=Asia/Pyongyang)">KO(expected=Asia/Shanghai actual=Asia/Pyongyang)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>geotimezone-world</td><td>1.0.3</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Asia/Macau actual=Asia/Shanghai)">KO(expected=Asia/Macau actual=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Asia/Ulaanbaatar actual=Asia/Shanghai)">KO(expected=Asia/Ulaanbaatar actual=Asia/Shanghai)</span></td>
+<td><span class="status status-ko" title="KO(expected=Asia/Shanghai actual=Asia/Harbin)">KO(expected=Asia/Shanghai actual=Asia/Harbin)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ko" title="KO(expected=Asia/Pyongyang actual=Asia/Shanghai)">KO(expected=Asia/Pyongyang actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>timeshape-eu-ea</td><td>2025b.28</td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Vladivostok)">NULL(expected=Asia/Vladivostok)</span></td>
+<td><span class="status status-null" title="NULL(expected=Asia/Shanghai)">NULL(expected=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>SET B secondario</h2><p>Il SET B e secondario. Mostra come le librerie reagiscono a casi difficili, estremi o poco probabili, come mare e piccole isole. E contesto utile, ma non cambia mai la classifica principale di precisione.</p><div class="legend"><span class="legend-chip legend-good"></span><span>Verde = migliore per questa colonna; rosso = peggiore.</span><span class="legend-chip legend-bad"></span></div><div class="table-wrap"><table><thead><tr>
+<th title="Nome della strategia."><code>strategy</code></th>
+<th title="Versione della libreria."><code>version</code></th>
+<th title="Punteggio secondario su casi difficili. Piu alto = meglio, ma non cambia la classifica SET A."><code>edge_accuracy_pct</code></th>
+<th title="Numero di casi secondari SET B usati per questo punteggio."><code>edge_total</code></th>
+<th title="Casi SET B riusciti."><code>edge_success</code></th>
+<th title="Casi SET B falliti. Piu basso = meglio."><code>edge_failure</code></th>
+</tr></thead><tbody>
+<tr>
+<td>timeshape-world</td>
+<td>2023b.19</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timeshape-world</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timezonemap-eurasia</td>
+<td>4.5</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timezonemap-world</td>
+<td>4.5</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timeshape-eurasia</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(65, 50%, 90%);">93.3</td>
+<td class="num">15</td>
+<td class="num ranked-cell" style="background-color: hsl(65, 50%, 90%);">14</td>
+<td class="num ranked-cell" style="background-color: hsl(65, 50%, 90%);">1</td>
+</tr>
+<tr>
+<td>latlongtotimezone-world</td>
+<td>1.2</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>geotimezone-world</td>
+<td>1.0.3</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">100.0</td>
+<td class="num">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">15</td>
+<td class="num ranked-cell" style="background-color: hsl(130, 68%, 82%);">0</td>
+</tr>
+<tr>
+<td>timeshape-eu-ea</td>
+<td>2025b.28</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">76.9</td>
+<td class="num">13</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">10</td>
+<td class="num ranked-cell" style="background-color: hsl(0, 68%, 82%);">3</td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>B1 - Marittimo, NON_NULL (9)</h2><div class="table-wrap"><table><thead><tr><th><code>strategy</code></th><th><code>version</code></th>
+<th title="Mediterranean Sea (42.8N, 7.8E), between France, Italy, and Corsica. NON_NULL mode: pass if any timezone is returned. A GPS tracker at sea should get a nearest-land timezone, not null."><code>mediterranean_between_fr_it</code></th>
+<th title="Adriatic Sea (43.2N, 14.0E), off the coast of Italy and Croatia. NON_NULL: any non-null result is a pass."><code>adriatic_between_it_hr</code></th>
+<th title="English Channel (50.2N, 1.5W), between France and the UK. NON_NULL: both Europe/Paris and Europe/London are acceptable."><code>english_channel_mid</code></th>
+<th title="North Sea (56.0N, 3.0E), between the UK, Norway, Denmark, and the Netherlands. NON_NULL: any non-null result accepted."><code>north_sea_mid</code></th>
+<th title="Baltic Sea (58.0N, 20.0E), surrounded by several European timezone zones. NON_NULL."><code>baltic_sea_mid</code></th>
+<th title="East China Sea (30.0N, 126.0E), between China, Japan, and Korea. NON_NULL."><code>east_china_sea_mid</code></th>
+<th title="Sea of Japan (39.0N, 135.0E), between Japan, Korea, and Russia. NON_NULL."><code>sea_of_japan_mid</code></th>
+<th title="Pacific Ocean (35.0N, 150.0E), east of Japan. NON_NULL. Longitude 150 is outside the eu-ea bounding box (max lon 145), so timeshape-eu-ea skips this case (SKIP_OUT_OF_REGION)."><code>pacific_east_of_japan</code></th>
+<th title="South China Sea (15.0N, 115.0E). NON_NULL. Latitude 15 is outside the eu-ea bounding box (min lat 20), so timeshape-eu-ea skips this case (SKIP_OUT_OF_REGION)."><code>south_china_sea_mid</code></th>
+</tr></thead><tbody>
+<tr><td>timeshape-world</td><td>2023b.19</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Rome)">NON_NULL(actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-9)">NON_NULL(actual=Etc/GMT-9)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-10)">NON_NULL(actual=Etc/GMT-10)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+</tr>
+<tr><td>timeshape-world</td><td>2025b.28</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Rome)">NON_NULL(actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-9)">NON_NULL(actual=Etc/GMT-9)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-10)">NON_NULL(actual=Etc/GMT-10)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+</tr>
+<tr><td>timezonemap-eurasia</td><td>4.5</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Rome)">NON_NULL(actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-9)">NON_NULL(actual=Etc/GMT-9)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-10)">NON_NULL(actual=Etc/GMT-10)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+</tr>
+<tr><td>timezonemap-world</td><td>4.5</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Rome)">NON_NULL(actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-9)">NON_NULL(actual=Etc/GMT-9)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-10)">NON_NULL(actual=Etc/GMT-10)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+</tr>
+<tr><td>timeshape-eurasia</td><td>2025b.28</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Rome)">NON_NULL(actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-null" title="NULL">NULL</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-9)">NON_NULL(actual=Etc/GMT-9)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-10)">NON_NULL(actual=Etc/GMT-10)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+</tr>
+<tr><td>latlongtotimezone-world</td><td>1.2</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Paris)">NON_NULL(actual=Europe/Paris)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Rome)">NON_NULL(actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/London)">NON_NULL(actual=Europe/London)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/London)">NON_NULL(actual=Europe/London)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Stockholm)">NON_NULL(actual=Europe/Stockholm)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Asia/Shanghai)">NON_NULL(actual=Asia/Shanghai)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Asia/Tokyo)">NON_NULL(actual=Asia/Tokyo)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Asia/Tokyo)">NON_NULL(actual=Asia/Tokyo)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Asia/Taipei)">NON_NULL(actual=Asia/Taipei)</span></td>
+</tr>
+<tr><td>geotimezone-world</td><td>1.0.3</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=UTC)">NON_NULL(actual=UTC)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=UTC)">NON_NULL(actual=UTC)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-9)">NON_NULL(actual=Etc/GMT-9)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-10)">NON_NULL(actual=Etc/GMT-10)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-8)">NON_NULL(actual=Etc/GMT-8)</span></td>
+</tr>
+<tr><td>timeshape-eu-ea</td><td>2025b.28</td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Europe/Rome)">NON_NULL(actual=Europe/Rome)</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT)">NON_NULL(actual=Etc/GMT)</span></td>
+<td><span class="status status-null" title="NULL">NULL</span></td>
+<td><span class="status status-ok" title="NON_NULL(actual=Etc/GMT-1)">NON_NULL(actual=Etc/GMT-1)</span></td>
+<td><span class="status status-null" title="NULL">NULL</span></td>
+<td><span class="status status-null" title="NULL">NULL</span></td>
+<td><span class="status status-skip" title="SKIP_OUT_OF_REGION">SKIP_OUT_OF_REGION</span></td>
+<td><span class="status status-skip" title="SKIP_OUT_OF_REGION">SKIP_OUT_OF_REGION</span></td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>B2 - Piccole isole, EXACT (6)</h2><div class="table-wrap"><table><thead><tr><th><code>strategy</code></th><th><code>version</code></th>
+<th title="Jersey (49.21N, 2.13W)  -  British Crown dependency. Expected: Europe/Jersey. Many libraries return Europe/London because they use UK country-level data; Jersey has its own IANA TZID."><code>jersey_island</code></th>
+<th title="Guernsey (49.45N, 2.58W)  -  British Crown dependency. Expected: Europe/Guernsey."><code>guernsey_island</code></th>
+<th title="Isle of Man (54.24N, 4.55W)  -  British Crown dependency. Expected: Europe/Isle_of_Man."><code>isle_of_man</code></th>
+<th title="Okinawa (26.21N, 127.68E)  -  Japanese island far from the main archipelago. Expected: Asia/Tokyo. Tests that remote Japanese island coverage is correct."><code>okinawa_jp</code></th>
+<th title="Jeju (33.50N, 126.53E)  -  South Korean island. Expected: Asia/Seoul."><code>jeju_kr</code></th>
+<th title="Kinmen (24.43N, 118.32E)  -  Taiwanese island ~5 km from mainland China. Expected: Asia/Taipei. Coarse polygon data commonly returns Asia/Shanghai because the island is geographically inside the Chinese coastline."><code>kinmen_tw_near_cn</code></th>
+</tr></thead><tbody>
+<tr><td>timeshape-world</td><td>2023b.19</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-world</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-eurasia</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timezonemap-world</td><td>4.5</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eurasia</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>latlongtotimezone-world</td><td>1.2</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>geotimezone-world</td><td>1.0.3</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+<tr><td>timeshape-eu-ea</td><td>2025b.28</td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+<td><span class="status status-ok" title="OK">OK</span></td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>B3 - Confini esatti, INFO_ONLY / non valutato (5)</h2><div class="table-wrap"><table><thead><tr><th><code>strategy</code></th><th><code>version</code></th>
+<th title="45.84N, 9.03E  -  on or very close to the IT/CH border. Result logged, not scored: simplified polygon data can legitimately place this point in either Europe/Rome or Europe/Zurich."><code>italy_switzerland_exactish_border</code></th>
+<th title="38.88N, 7.03W  -  on or very close to the ES/PT border. Result logged, not scored."><code>spain_portugal_exactish_border</code></th>
+<th title="43.34N, 1.78W  -  on the FR/ES border near Hendaye/Irun. Result logged, not scored."><code>france_spain_exactish_border</code></th>
+<th title="22.53N, 114.11E  -  near the CN/HK administrative boundary. Result logged, not scored."><code>china_hongkong_exactish_border</code></th>
+<th title="43.68N, 111.95E  -  near the CN/MN border. Result logged, not scored."><code>china_mongolia_exactish_border</code></th>
+</tr></thead><tbody>
+<tr><td>timeshape-world</td><td>2023b.19</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Zurich)">INFO(actual=Europe/Zurich)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Shanghai)">INFO(actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>timeshape-world</td><td>2025b.28</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Zurich)">INFO(actual=Europe/Zurich)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Shanghai)">INFO(actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>timezonemap-eurasia</td><td>4.5</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Zurich)">INFO(actual=Europe/Zurich)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Shanghai)">INFO(actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>timezonemap-world</td><td>4.5</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Zurich)">INFO(actual=Europe/Zurich)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Shanghai)">INFO(actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>timeshape-eurasia</td><td>2025b.28</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Zurich)">INFO(actual=Europe/Zurich)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Shanghai)">INFO(actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>latlongtotimezone-world</td><td>1.2</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Rome)">INFO(actual=Europe/Rome)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Shanghai)">INFO(actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>geotimezone-world</td><td>1.0.3</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Zurich)">INFO(actual=Europe/Zurich)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Lisbon)">INFO(actual=Europe/Lisbon)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Shanghai)">INFO(actual=Asia/Shanghai)</span></td>
+</tr>
+<tr><td>timeshape-eu-ea</td><td>2025b.28</td>
+<td><span class="status status-info" title="INFO(actual=Europe/Zurich)">INFO(actual=Europe/Zurich)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Europe/Madrid)">INFO(actual=Europe/Madrid)</span></td>
+<td><span class="status status-info" title="INFO(actual=Asia/Hong_Kong)">INFO(actual=Asia/Hong_Kong)</span></td>
+<td><span class="status status-info" title="INFO(null)">INFO(null)</span></td>
+</tr>
+</tbody></table></div></section>
+<section class="panel"><h2>Valori di stato</h2><div class="table-wrap"><table class="doc-table"><thead><tr><th>Stato</th><th>Cosa mostra</th></tr></thead><tbody>
+<tr><td><span class="status status-ok">OK</span></td><td>Modalita EXACT: il valore restituito corrisponde al fuso atteso.</td></tr>
+<tr><td><span class="status status-ko">KO(expected=X actual=Y)</span></td><td>Modalita EXACT: restituito un fuso diverso da quello atteso.</td></tr>
+<tr><td><span class="status status-null">NULL(expected=X)</span></td><td>Modalita EXACT: la libreria ha restituito null dove era atteso un fuso specifico.</td></tr>
+<tr><td><span class="status status-ok">NON_NULL(actual=Y)</span></td><td>Modalita NON_NULL: OK  -  la libreria ha restituito un fuso (qualsiasi valore non-null e accettato).</td></tr>
+<tr><td><span class="status status-null">NULL</span></td><td>Modalita NON_NULL: fallito  -  la libreria ha restituito null dove era atteso qualsiasi fuso.</td></tr>
+<tr><td><span class="status status-info">INFO(actual=Y)</span></td><td>Modalita INFO_ONLY: risultato registrato senza punteggio (punto vicino al confine, risposta ambigua).</td></tr>
+<tr><td><span class="status status-info">INFO(null)</span></td><td>Modalita INFO_ONLY: la libreria ha restituito null, registrato senza punteggio.</td></tr>
+<tr><td><span class="status status-skip">SKIP_OUT_OF_REGION</span></td><td>Lookup non tentato: la coordinata e fuori dalla bounding box della strategia.</td></tr>
+</tbody></table></div></section></main></body></html>
+
